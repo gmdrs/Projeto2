@@ -1,0 +1,19 @@
+# Arquivos temporários do RStudio
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# Dados brutos e arquivos pesados do DATASUS (não devem subir ao GitHub)
+data_raw/
+*.dbc
+*.dbf
+
+# Ignora todos os .rds, EXCETO a malha leve do mapa do RJ
+*.rds
+!data/rj_municipios_sf.rds
+
+# Opcional: ignora o rascunho de teste v2 para manter o repositório limpo
+dashboard_v2.qmd
+dashboard_v2.html
+dashboard_v2_files/

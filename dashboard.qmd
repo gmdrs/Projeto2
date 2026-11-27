@@ -1,0 +1,906 @@
+---
+title: "Mortalidade por Acidentes com Ocupantes de Automóvel"
+subtitle: "Análise Epidemiológica (CID-10: V40–V49) • Brasil, Regiões, UFs e RJ (2000–2024)"
+author: "Gustavo Medeiros Marinho de Lima"
+format:
+  dashboard:
+    theme: cosmo
+    scrolling: true
+    nav-buttons:
+      - icon: github
+        href: https://github.com/gmdrs/Projeto2
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{=html}
+<style>
+  :root {
+    --bg-canvas: #f2f4f7;
+    --card-bg: #ffffff;
+    --borda-card: #dde3ea;
+    --azul-ardosia: #2b4257;
+    --azul-medio: #527696;
+    --azul-claro: #8fb0cc;
+    --cinza-suave: #f7f9fb;
+    --texto-escuro: #1f2933;
+    --texto-medio: #52606d;
+  }
+
+  body, .quarto-dashboard-content {
+    background-color: var(--bg-canvas) !important;
+    color: var(--texto-escuro);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  .navbar {
+    background: linear-gradient(90deg, #243748 0%, #34506b 100%) !important;
+    border-bottom: 2px solid #7fa1c3;
+  }
+  .navbar-title {
+    font-weight: 700 !important;
+    color: #f8fafc !important;
+  }
+  .navbar-subtitle {
+    color: #cbd5e1 !important;
+    font-size: 0.85rem !important;
+  }
+  .nav-link {
+    color: #e2e8f0 !important;
+    font-weight: 500;
+    border-radius: 6px;
+  }
+  .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.18) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+  }
+
+  /* Cards gerais */
+  .card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--borda-card);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(31, 41, 51, 0.04);
+  }
+  .card-header {
+    background-color: var(--cinza-suave);
+    border-bottom: 1px solid var(--borda-card);
+    color: var(--azul-ardosia);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  /* Estilização neutra e elegante para Value Boxes */
+  .bslib-value-box {
+    background-color: #ffffff !important;
+    border: 1px solid var(--borda-card) !important;
+    border-top: 4px solid var(--azul-ardosia) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 2px 8px rgba(31, 41, 51, 0.04) !important;
+    color: var(--texto-escuro) !important;
+  }
+  .bslib-value-box .value-box-title {
+    color: var(--texto-medio) !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .bslib-value-box .value-box-value {
+    color: var(--azul-ardosia) !important;
+    font-size: 1.55rem !important;
+    font-weight: 700 !important;
+  }
+  .bslib-value-box .value-box-showcase i {
+    color: var(--azul-medio) !important;
+    opacity: 0.85;
+  }
+
+  /* Sub-abas (tabset) */
+  .nav-tabs {
+    border-bottom: 1px solid var(--borda-card);
+    background-color: var(--cinza-suave);
+    padding: 6px 10px 0 10px;
+  }
+  .nav-tabs .nav-link {
+    color: var(--texto-medio) !important;
+    font-weight: 600;
+    font-size: 0.90rem;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding: 8px 14px !important;
+  }
+  .nav-tabs .nav-link:hover {
+    color: var(--azul-ardosia) !important;
+    background-color: transparent !important;
+  }
+  .nav-tabs .nav-link.active {
+    color: var(--azul-ardosia) !important;
+    background-color: transparent !important;
+    border-bottom: 3px solid var(--azul-ardosia) !important;
+  }
+
+  /* Capa dividida perfeitamente em texto à esquerda + imagem inteira à direita */
+  .capa-container {
+    width: 100%;
+    min-height: 78vh;
+    background-color: #ffffff;
+    border: 1px solid var(--borda-card);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(31, 41, 51, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 40px 48px;
+    gap: 36px;
+  }
+  .capa-esquerda {
+    flex: 1 1 48%;
+    border-left: 5px solid #465c67;
+    padding-left: 26px;
+  }
+  .capa-kicker {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #527696;
+    margin-bottom: 10px;
+  }
+  .capa-h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #243748;
+    line-height: 1.18;
+    margin: 0 0 14px 0;
+  }
+  .capa-sub {
+    font-size: 1.05rem;
+    color: #52606d;
+    line-height: 1.55;
+    margin: 0 0 22px 0;
+  }
+  .capa-autor {
+    font-size: 1.0rem;
+    font-weight: 600;
+    color: #2b4257;
+    padding-top: 14px;
+    border-top: 1px solid #e1e8ef;
+  }
+  .capa-direita {
+    flex: 1 1 52%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .capa-direita img {
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Caixa de alerta metodológico discreta */
+  .alerta-metodo {
+    background-color: #fbf6f4;
+    border-left: 4px solid #b85d43;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  /* Estilização limpa para tabelas DT */
+  table.dataTable thead th {
+    background-color: #f7f9fb !important;
+    color: #2b4257 !important;
+    border-bottom: 2px solid #dde3ea !important;
+    font-size: 0.84rem;
+  }
+  table.dataTable tbody td {
+    font-size: 0.84rem;
+    padding: 6px 8px !important;
+  }
+</style>
+```
+
+```{r setup}
+library(arrow)
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(ggplot2)
+library(plotly)
+library(crosstalk)
+library(sf)
+library(DT)
+
+df <- read_parquet("data/projeto_II.parquet")
+rj_sf <- readRDS("data/rj_municipios_sf.rds")
+
+pal <- list(
+  primario   = "#2b4257",
+  secundario = "#465c67",
+  medio      = "#527696",
+  claro      = "#8fb0cc",
+  nevoa      = "#d9e4ee",
+  cinza_esc  = "#3e4c59",
+  cinza_med  = "#7b8794",
+  cinza_cla  = "#cbd2d9",
+  destaque   = "#b85d43"
+)
+
+cores_reg <- c(
+  "Brasil"       = "#1f2933",
+  "Centro-Oeste" = "#b85d43",
+  "Sul"          = "#2b4257",
+  "Sudeste"      = "#527696",
+  "Nordeste"     = "#7b8794",
+  "Norte"        = "#9fb3c8"
+)
+
+faixas_ord <- c(
+  "<5 anos", "5 a 9 anos", "10 a 14 anos", "15 a 19 anos",
+  "20 a 24 anos", "25 a 29 anos", "30 a 34 anos", "35 a 39 anos",
+  "40 a 44 anos", "45 a 49 anos", "50 a 54 anos", "55 a 59 anos",
+  "60 a 64 anos", "65 a 69 anos", "70 a 74 anos", "75 a 79 anos",
+  "80 anos ou mais"
+)
+
+br_tot <- df %>% filter(Codigo_local == "0", Sexo == "Total", Faixa_etaria == "Total")
+obitos_25a <- sum(br_tot$Obitos)
+taxa_2000  <- br_tot$Taxa[br_tot$Ano == 2000]
+taxa_2024  <- br_tot$Taxa[br_tot$Ano == 2024]
+taxa_pico  <- max(br_tot$Taxa)
+ano_pico   <- br_tot$Ano[which.max(br_tot$Taxa)]
+
+br_sex <- df %>%
+  filter(Codigo_local == "0", Faixa_etaria == "Total", Sexo != "Total") %>%
+  group_by(Sexo) %>%
+  summarise(taxa_med = mean(Taxa), obitos = sum(Obitos), .groups = "drop")
+
+razao_mf <- round(br_sex$taxa_med[br_sex$Sexo == "Masculino"] /
+                  br_sex$taxa_med[br_sex$Sexo == "Feminino"], 1)
+```
+
+# Início
+
+## Row {height=100%}
+
+```{=html}
+<div class="capa-container">
+  <div class="capa-esquerda">
+    <div class="capa-kicker">Projeto II • Prática Estatística • CID-10: V40–V49</div>
+    <h1 class="capa-h1">Mortalidade por Acidentes Envolvendo Ocupantes de Automóvel</h1>
+    <p class="capa-sub">
+      Análise epidemiológica e espaço-temporal no Brasil, Grandes Regiões, Unidades da Federação e Municípios do Rio de Janeiro (2000–2024).
+    </p>
+    <div class="capa-autor">
+      Gustavo Medeiros Marinho de Lima<br>
+      <span style="font-weight: 400; font-size: 0.88rem; color: #616e7c;">
+        Fontes: SIM/DATASUS &amp; Estimativas Populacionais (brpop)
+      </span>
+    </div>
+  </div>
+  <div class="capa-direita">
+    <img src="images/capa_rodovia.png" alt="Ilustração de rodovia">
+  </div>
+</div>
+```
+
+# Contextualização
+
+## Row {height=22%}
+
+```{r}
+#| content: valuebox
+#| title: "Óbitos Acumulados (2000–2024)"
+list(
+  icon = "car-front-fill",
+  color = "light",
+  value = format(obitos_25a, big.mark = ".", decimal.mark = ",")
+)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Taxa Nacional: 2000 → 2024"
+list(
+  icon = "graph-up-arrow",
+  color = "light",
+  value = paste0(sprintf("%.2f", taxa_2000), " → ", sprintf("%.2f", taxa_2024), " / 100 mil")
+)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Pico Histórico Nacional (2012)"
+list(
+  icon = "exclamation-circle",
+  color = "light",
+  value = paste0(sprintf("%.2f", taxa_pico), " / 100 mil")
+)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Sobremortalidade Masculina"
+list(
+  icon = "gender-male",
+  color = "light",
+  value = paste0(razao_mf, "x maior (76,9%)")
+)
+```
+
+## Row {height=78%}
+
+### Column {.tabset width=58%}
+
+#### Definição
+
+Os **acidentes envolvendo ocupantes de automóvel (CID-10: V40–V49)** reúnem os óbitos de **condutores e passageiros de automóveis** decorrentes de sinistros de transporte terrestre registrados no Sistema de Informações sobre Mortalidade (**SIM/DATASUS**).
+
+**Eventos incluídos no agrupamento V40–V49:**
+
+* **V43 — Colisão com automóvel, *pick-up* ou caminhonete:** principal modalidade em áreas urbanas e rodovias duplicadas.
+* **V44 — Colisão com veículo de transporte pesado ou ônibus:** elevada letalidade em razão da diferença de massa e energia cinética.
+* **V47 — Colisão com objeto fixo ou parado:** impactos contra árvores, postes, muretas ou defensas metálicas.
+* **V48 — Acidente de transporte sem colisão:** capotamentos, tombamentos e saídas de pista.
+* **V40–V42, V45–V46 e V49:** colisões com pedestres/animais, ciclistas, motocicletas, trens, outros veículos não motorizados e sinistros não especificados.
+
+**Relevância para a Saúde Pública:**
+
+* São situações **potencialmente evitáveis** com grande nível de **Anos Potenciais de Vida Perdidos (APVP)** por atingirem majoritariamente adultos jovens em plena idade produtiva.
+* Além dos **194.241 óbitos** registrados no Brasil entre 2000 e 2024, os sinistros geram alta demanda por atendimento pré-hospitalar, internações de alta complexidade, além de gerar potenciais sequelas físicas permanentes.
+
+#### Fatores
+
+A ocorrência e a gravidade dos sinistros de ocupantes de automóvel resultam da interação entre fatores humanos, de infraestrutura e ambientais:
+
+**Principais fatores associados:**
+
+* Excesso de velocidade e ultrapassagens indevidas.
+* Condução sob efeito de álcool ou substâncias psicoativas.
+* Não utilização do cinto de segurança e de cadeirinhas infantis.
+* Fadiga, sonolência e distração.
+* Condições precárias de conservação das vias e questões mecânicas.
+
+**Grupos mais vulneráveis:**
+
+* **População masculina:** responde por **76,9%** dos óbitos acumulados no Brasil (149.447 homens contra 44.737 mulheres), padrão associado à maior exposição como condutores e maior propensão a comportamentos de risco.
+* **Adultos jovens (20 a 39 anos):** lideram as taxas específicas em todo o país, com pico nacional na faixa de **20 a 24 anos** (taxa média de **5,81 óbitos/100 mil habitantes** no período).
+
+#### Medidas
+
+A redução sustentada da mortalidade, e da gravidade de acidentes, de ocupantes de automóvel apoia-se em duas frentes: **engenharia veicular** e **políticas públicas**.
+
+**1. Engenharia Automotiva (Avanços das Montadoras):**
+
+* **Freios ABS (*Anti-lock Braking System*) e EBD:** evitam o travamento das rodas em frenagens bruscas, preservando o controle direcional e reduzindo colisões frontais e saídas de pista (obrigatórios nos veículos novos no Brasil desde 2014).
+* **Airbags Frontais e Laterais + Cintos com Pré-tensionadores:** absorvem a energia cinética da desaceleração e evitam o choque secundário dos ocupantes contra volante, painel e colunas.
+* **Controle Eletrônico de Estabilidade (ESC):** atua seletivamente nos freios e na potência do motor para corrigir perdas de trajetória em curvas ou piso molhado, prevenindo capotamentos.
+
+**2. Políticas Públicas, Regulação e Fiscalização:**
+
+* **Código de Trânsito Brasileiro (CTB — Lei nº 9.503/1997):** instituiu a obrigatoriedade do cinto de segurança e endureceu sanções administrativas e criminais.
+* **Lei Seca (Lei nº 11.705/2008 e Lei nº 12.760/2012):** estabeleceu tolerância zero ao álcool e ampliou os meios de prova, marcando a inflexão da curva nacional após o pico de **2012** (5,14/100 mil).
+
+
+### Column {width=42%}
+
+```{r}
+#| title: "Panorama por Grandes Regiões (Taxa Média vs. 2024)"
+df_reg_ctx <- df %>%
+  filter(nchar(Codigo_local) == 1, Codigo_local != "0", Sexo == "Total", Faixa_etaria == "Total") %>%
+  group_by(Regiao = Nome_local) %>%
+  summarise(
+    Obitos_acum = sum(Obitos),
+    Taxa_media  = round(mean(Taxa), 2),
+    Taxa_2024   = round(Taxa[Ano == 2024], 2),
+    .groups = "drop"
+  ) %>%
+  arrange(Taxa_media) %>%
+  mutate(Regiao = factor(Regiao, levels = Regiao))
+
+plot_ly(df_reg_ctx) %>%
+  add_bars(
+    y = ~Regiao, x = ~Taxa_media,
+    name = "Taxa Média (2000–2024)",
+    orientation = "h",
+    marker = list(color = "#2b4257"),
+    text = ~sprintf("%.2f", Taxa_media),
+    textposition = "outside",
+    customdata = ~format(Obitos_acum, big.mark = "."),
+    hovertemplate = "<b>%{y}</b><br>Taxa média: %{x:.2f} / 100 mil<br>Óbitos acumulados: %{customdata}<extra></extra>"
+  ) %>%
+  add_markers(
+    y = ~Regiao, x = ~Taxa_2024,
+    name = "Taxa em 2024",
+    marker = list(color = "#b85d43", size = 10, symbol = "diamond"),
+    hovertemplate = "<b>%{y}</b><br>Taxa em 2024: %{x:.2f} / 100 mil<extra></extra>"
+  ) %>%
+  layout(
+    xaxis = list(title = "Óbitos por 100 mil habitantes", range = c(0, 7.6)),
+    yaxis = list(title = ""),
+    legend = list(orientation = "h", x = 0.05, y = 1.12),
+    margin = list(l = 95, r = 30, t = 45, b = 45),
+    plot_bgcolor = "#ffffff",
+    paper_bgcolor = "#ffffff"
+  )
+```
+
+# Brasil, Regiões e UFs
+
+## Row {height=52%}
+
+### Column {width=56%}
+
+```{r}
+#| title: "Evolução Temporal por Região e Sexo (2000–2024)"
+df_reg_serie <- df %>%
+  filter(nchar(Codigo_local) == 1, Faixa_etaria == "Total") %>%
+  mutate(
+    Local  = factor(Nome_local, levels = names(cores_reg)),
+    Taxa_r = round(Taxa, 2)
+  )
+
+p_reg <- plot_ly()
+
+sexos_lista  <- c("Total", "Masculino", "Feminino")
+locais_lista <- names(cores_reg)
+
+for (sx in sexos_lista) {
+  vis <- (sx == "Total")
+  for (loc in locais_lista) {
+    sub <- df_reg_serie %>% filter(Sexo == sx, Local == loc)
+    p_reg <- p_reg %>%
+      add_trace(
+        data = sub,
+        x = ~Ano, y = ~Taxa_r,
+        type = "scatter", mode = "lines+markers",
+        name = loc,
+        visible = vis,
+        line = list(
+          color = cores_reg[[loc]],
+          width = ifelse(loc == "Brasil", 3.2, 2.1),
+          dash  = ifelse(loc == "Brasil", "dash", "solid")
+        ),
+        marker = list(size = 4.5),
+        hovertemplate = paste0(
+          "<b>", loc, " (", sx, ")</b><br>",
+          "Ano: %{x}<br>Taxa: %{y:.2f} / 100 mil<extra></extra>"
+        )
+      )
+  }
+}
+
+n_loc <- length(locais_lista)
+botoes_sexo <- lapply(seq_along(sexos_lista), function(i) {
+  vis_vec <- rep(FALSE, length(sexos_lista) * n_loc)
+  idx_start <- (i - 1) * n_loc + 1
+  vis_vec[idx_start:(idx_start + n_loc - 1)] <- TRUE
+  list(
+    method = "update",
+    args = list(list(visible = vis_vec)),
+    label = sexos_lista[i]
+  )
+})
+
+p_reg %>%
+  layout(
+    updatemenus = list(
+      list(
+        type = "buttons", direction = "right",
+        x = 0.01, y = 1.15,
+        bgcolor = "#f7f9fb",
+        bordercolor = "#dde3ea",
+        buttons = botoes_sexo
+      )
+    ),
+    shapes = list(
+      list(
+        type = "line", x0 = 2012, x1 = 2012, y0 = 0, y1 = 1, yref = "paper",
+        line = list(color = "#9aa5b1", width = 1.2, dash = "dot")
+      ),
+      list(
+        type = "line", x0 = 2020, x1 = 2020, y0 = 0, y1 = 1, yref = "paper",
+        line = list(color = "#9aa5b1", width = 1.2, dash = "dot")
+      )
+    ),
+    annotations = list(
+      list(
+        x = 2012, y = 0.97, yref = "paper", text = "Lei Seca (2012)",
+        showarrow = FALSE, xanchor = "left", xshift = 4,
+        font = list(size = 10, color = "#52606d")
+      ),
+      list(
+        x = 2020, y = 0.97, yref = "paper", text = "COVID-19",
+        showarrow = FALSE, xanchor = "left", xshift = 4,
+        font = list(size = 10, color = "#52606d")
+      )
+    ),
+    xaxis = list(title = "", dtick = 4, gridcolor = "#eef2f6"),
+    yaxis = list(title = "Óbitos por 100 mil hab.", rangemode = "tozero", gridcolor = "#eef2f6"),
+    legend = list(orientation = "h", y = -0.15),
+    margin = list(t = 55, b = 45),
+    plot_bgcolor = "#ffffff",
+    paper_bgcolor = "#ffffff"
+  )
+```
+
+### Column {width=44%}
+
+```{r}
+#| title: "Pirâmide Etária por Sexo — Brasil (Taxa Média 2000–2024)"
+df_pir <- df %>%
+  filter(Codigo_local == "0", Faixa_etaria != "Total", Sexo != "Total") %>%
+  group_by(Faixa_etaria, Sexo) %>%
+  summarise(Taxa_med = round(mean(Taxa), 2), .groups = "drop") %>%
+  mutate(
+    Faixa_etaria = factor(Faixa_etaria, levels = faixas_ord),
+    Taxa_plot = ifelse(Sexo == "Masculino", -Taxa_med, Taxa_med)
+  ) %>%
+  arrange(Faixa_etaria)
+
+plot_ly(df_pir) %>%
+  add_bars(
+    data = filter(df_pir, Sexo == "Masculino"),
+    y = ~Faixa_etaria, x = ~Taxa_plot,
+    name = "Masculino", orientation = "h",
+    marker = list(color = "#2b4257"),
+    customdata = ~Taxa_med,
+    hovertemplate = "<b>Masculino</b><br>Faixa: %{y}<br>Taxa média: %{customdata:.2f} / 100 mil<extra></extra>"
+  ) %>%
+  add_bars(
+    data = filter(df_pir, Sexo == "Feminino"),
+    y = ~Faixa_etaria, x = ~Taxa_plot,
+    name = "Feminino", orientation = "h",
+    marker = list(color = "#b85d43"),
+    customdata = ~Taxa_med,
+    hovertemplate = "<b>Feminino</b><br>Faixa: %{y}<br>Taxa média: %{customdata:.2f} / 100 mil<extra></extra>"
+  ) %>%
+  layout(
+    barmode = "relative",
+    xaxis = list(
+      title = "Taxa média por 100 mil hab.",
+      tickvals = c(-10, -8, -6, -4, -2, 0, 2, 4),
+      ticktext = c("10", "8", "6", "4", "2", "0", "2", "4"),
+      gridcolor = "#eef2f6"
+    ),
+    yaxis = list(title = "", tickfont = list(size = 10.5)),
+    legend = list(orientation = "h", x = 0.25, y = 1.09),
+    margin = list(l = 105, r = 20, t = 40, b = 45),
+    plot_bgcolor = "#ffffff",
+    paper_bgcolor = "#ffffff"
+  )
+```
+
+## Row {height=48%}
+
+### Column {width=60%}
+
+```{r}
+#| title: "Ranking das 27 UFs — Taxa Média (2000–2024) vs. Taxa em 2024"
+df_uf <- df %>%
+  filter(nchar(Codigo_local) == 2, Sexo == "Total", Faixa_etaria == "Total") %>%
+  group_by(Codigo_local, Nome_local) %>%
+  summarise(
+    Taxa_media = round(mean(Taxa), 2),
+    Taxa_2024  = round(Taxa[Ano == 2024], 2),
+    .groups = "drop"
+  ) %>%
+  arrange(Taxa_media)
+
+ordem_media <- df_uf %>% arrange(Taxa_media) %>% pull(Nome_local)
+ordem_2024  <- df_uf %>% arrange(Taxa_2024) %>% pull(Nome_local)
+
+df_uf <- df_uf %>%
+  mutate(Nome_local = factor(Nome_local, levels = ordem_media))
+
+plot_ly(df_uf) %>%
+  add_segments(
+    x = 0, xend = ~Taxa_media,
+    y = ~Nome_local, yend = ~Nome_local,
+    line = list(color = "#cbd5e1", width = 1.6),
+    showlegend = FALSE,
+    hoverinfo = "none"
+  ) %>%
+  add_markers(
+    x = ~Taxa_media, y = ~Nome_local,
+    name = "Taxa Média (2000–2024)",
+    marker = list(color = "#2b4257", size = 8),
+    hovertemplate = "<b>%{y}</b><br>Taxa média (25 anos): %{x:.2f} / 100 mil<extra></extra>"
+  ) %>%
+  add_markers(
+    x = ~Taxa_2024, y = ~Nome_local,
+    name = "Taxa em 2024",
+    marker = list(color = "#b85d43", size = 7.5, symbol = "diamond"),
+    hovertemplate = "<b>%{y}</b><br>Taxa em 2024: %{x:.2f} / 100 mil<extra></extra>"
+  ) %>%
+  layout(
+    updatemenus = list(
+      list(
+        type = "dropdown",
+        active = 0,
+        x = 0.01, y = 1.14,
+        xanchor = "left", yanchor = "top",
+        bgcolor = "#f7f9fb",
+        bordercolor = "#dde3ea",
+        font = list(size = 11.5, color = "#2b4257"),
+        buttons = list(
+          list(
+            method = "relayout",
+            args = list(list("yaxis.categoryorder" = "array", "yaxis.categoryarray" = ordem_media)),
+            label = "Taxa Média (2000–2024)"
+          ),
+          list(
+            method = "relayout",
+            args = list(list("yaxis.categoryorder" = "array", "yaxis.categoryarray" = ordem_2024)),
+            label = "Taxa em 2024"
+          )
+        )
+      )
+    ),
+    xaxis = list(title = "Óbitos por 100 mil hab.", range = c(0, 8.8), gridcolor = "#eef2f6"),
+    yaxis = list(
+      title = "",
+      tickfont = list(size = 10),
+      categoryorder = "array",
+      categoryarray = ordem_media
+    ),
+    legend = list(orientation = "h", x = 0.50, y = 1.13),
+    margin = list(l = 135, r = 20, t = 55, b = 40),
+    plot_bgcolor = "#ffffff",
+    paper_bgcolor = "#ffffff"
+  )
+```
+
+### Column {.tabset width=40%}
+
+#### Tendência, Regiões & UFs
+
+**Evolução Temporal (2000–2024):**
+
+* A taxa nacional cresceu de **3,01** (2000) até o pico de **5,14 óbitos/100 mil hab.** em **2012**, acompanhando a expansão da frota de automóveis.
+* Após o endurecimento da **Lei Seca (2012)** e a obrigatoriedade de **ABS e airbags (2014)**, iniciou-se queda consistente, estabilizando-se em **3,53** em 2024.
+
+**Diferenças Regionais e Estaduais:**
+
+* **Centro-Oeste** (média **6,42**) e **Sul** (**6,25**) apresentam as maiores taxas, quase o dobro do **Sudeste** (3,46) e **Nordeste** (3,36).
+* Nos estados, lideram **Tocantins (7,78)**, **Mato Grosso (7,69)** e **Paraná (7,50)**, refletindo intensa malha rodoviária e frota per capita; já **Amazonas (1,29)** e **Pará (1,35)** registram as menores taxas pelo predomínio do transporte fluvial.
+
+#### Sexo & Faixa Etária
+
+**Disparidade entre Homens e Mulheres:**
+
+* A sobremortalidade masculina mantém-se em todas as regiões e anos: a taxa média masculina é **3,3 vezes superior** à feminina (pico nacional de **8,11** entre homens em 2012 contra **2,37** entre mulheres em 2014).
+
+**Concentração por Faixa Etária:**
+
+* As taxas atingem o ápice entre **20 e 24 anos** (taxa média nacional de **5,81/100 mil**; **9,38** entre homens), permanecendo elevadas até os 44 anos.
+* Entre idosos (**80 anos ou mais**), observa-se leve repique relativo decorrente da maior fragilidade biológica frente ao trauma.
+
+# Municípios do RJ
+
+## Row {height=58%}
+
+### Column {width=52%}
+
+```{r}
+#| title: "Mapa Coroplético — Municípios do RJ (Filtro por Ano)"
+df_rj_anos <- df %>%
+  filter(nchar(Codigo_local) == 6, Sexo == "Total", Faixa_etaria == "Total") %>%
+  select(Ano, Codigo_local, Nome_local, Obitos, Populacao, Taxa) %>%
+  mutate(Taxa_r = round(Taxa, 2))
+
+anos_rj <- sort(unique(df_rj_anos$Ano))
+max_taxa_escala <- quantile(df_rj_anos$Taxa_r, 0.98, na.rm = TRUE)
+
+# Paleta sequencial harmônica com o dashboard (cinza-névoa -> azul-ardósia -> terracota escuro)
+pal_mapa <- c("#f1f5f9", "#bfd3e6", "#527696", "#2b4257", "#8c3b2b")
+
+p_mapa <- plot_ly()
+
+for (i in seq_along(anos_rj)) {
+  yr <- anos_rj[i]
+  sub_sf <- rj_sf %>%
+    left_join(filter(df_rj_anos, Ano == yr), by = "Codigo_local") %>%
+    mutate(
+      texto_hover = paste0(
+        "<b>", Nome_local, " (", yr, ")</b><br>",
+        "Taxa: ", sprintf("%.2f", Taxa_r), " / 100 mil<br>",
+        "Óbitos: ", Obitos, "<br>",
+        "População: ", format(Populacao, big.mark = ".")
+      )
+    )
+  
+  p_mapa <- p_mapa %>%
+    add_sf(
+      data = sub_sf,
+      split = ~Nome_local,
+      color = ~Taxa_r,
+      colors = pal_mapa,
+      zmin = 0,
+      zmax = max_taxa_escala,
+      span = I(0.5),
+      stroke = I("#7b8794"),
+      text = ~texto_hover,
+      hoverinfo = "text",
+      hoveron = "fills",
+      showlegend = FALSE,
+      visible = (yr == 2024),
+      colorbar = list(
+        title = "Taxa / 100 mil",
+        thickness = 14,
+        len = 0.75
+      )
+    )
+}
+
+steps_ano <- lapply(seq_along(anos_rj), function(i) {
+  vis_vec <- rep(FALSE, length(anos_rj) * 92)
+  idx_start <- (i - 1) * 92 + 1
+  vis_vec[idx_start:(idx_start + 91)] <- TRUE
+  list(
+    method = "update",
+    args = list(list(visible = vis_vec)),
+    label = as.character(anos_rj[i])
+  )
+})
+
+p_mapa %>%
+  layout(
+    sliders = list(
+      list(
+        active = length(anos_rj) - 1,
+        currentvalue = list(
+          prefix = "Ano: ",
+          font = list(size = 12, color = "#2b4257")
+        ),
+        pad = list(t = 12),
+        steps = steps_ano
+      )
+    ),
+    xaxis = list(visible = FALSE),
+    yaxis = list(visible = FALSE, scaleanchor = "x"),
+    margin = list(l = 5, r = 5, t = 10, b = 10),
+    plot_bgcolor = "#ffffff",
+    paper_bgcolor = "#ffffff"
+  )
+```
+
+### Column {width=48%}
+
+```{r}
+#| title: "Série Temporal por Município do RJ vs. Média Estadual (2000–2024)"
+# Série estadual de referência (UF = "33" - Rio de Janeiro)
+df_uf_rj_ref <- df %>%
+  filter(Codigo_local == "33", Sexo == "Total", Faixa_etaria == "Total") %>%
+  transmute(
+    Ano,
+    Taxa_uf = round(Taxa, 2),
+    hover_uf = paste0(
+      "<b>Estado do RJ (Referência)</b><br>",
+      "Ano: ", Ano, "<br>",
+      "Taxa estadual: ", sprintf("%.2f", Taxa), " / 100 mil"
+    )
+  )
+
+df_rj_serie <- df_rj_anos %>%
+  mutate(
+    hover_txt = paste0(
+      "<b>", Nome_local, "</b><br>",
+      "Ano: ", Ano, "<br>",
+      "Taxa: ", sprintf("%.2f", Taxa_r), " / 100 mil<br>",
+      "Óbitos: ", Obitos, " | Pop.: ", format(Populacao, big.mark = ".")
+    )
+  )
+
+sd_rj <- SharedData$new(df_rj_serie, key = ~Nome_local, group = "mun_rj")
+
+bscols(
+  widths = c(12, 12),
+  filter_select(
+    id = "filtro_mun_rj",
+    label = "Selecione um ou mais municípios do RJ (linha tracejada = Estado do RJ):",
+    sharedData = sd_rj,
+    group = ~Nome_local,
+    multiple = TRUE
+  ),
+  plot_ly() %>%
+    add_lines(
+      data = df_uf_rj_ref,
+      x = ~Ano, y = ~Taxa_uf,
+      name = "Estado do RJ",
+      line = list(color = "#3e4c59", width = 2.4, dash = "dash"),
+      text = ~hover_uf,
+      hoverinfo = "text"
+    ) %>%
+    add_trace(
+      data = sd_rj,
+      x = ~Ano, y = ~Taxa_r,
+      color = ~Nome_local,
+      colors = c("#2b4257", "#b85d43", "#527696", "#3d6b5e", "#7c5295"),
+      type = "scatter",
+      mode = "lines+markers",
+      line = list(width = 2.2),
+      marker = list(size = 5),
+      text = ~hover_txt,
+      hoverinfo = "text"
+    ) %>%
+    layout(
+      xaxis = list(title = "", dtick = 4, gridcolor = "#eef2f6"),
+      yaxis = list(title = "Óbitos por 100 mil hab.", rangemode = "tozero", gridcolor = "#eef2f6"),
+      showlegend = FALSE,
+      margin = list(t = 8, b = 35),
+      plot_bgcolor = "#ffffff",
+      paper_bgcolor = "#ffffff"
+    )
+)
+```
+
+## Row {height=42%}
+
+### Column {width=46%}
+
+```{r}
+#| title: "Indicadores dos 92 Municípios do RJ (2000–2024)"
+tab_rj_top <- df_rj_anos %>%
+  group_by(Município = Nome_local) %>%
+  summarise(
+    `Óbitos (25a)` = sum(Obitos),
+    `Pop. 2024`    = Populacao[Ano == 2024],
+    `Taxa Média`   = round(mean(Taxa), 2),
+    `Taxa Máx.`    = round(max(Taxa), 2),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(`Taxa Média`))
+
+datatable(
+  tab_rj_top,
+  rownames = FALSE,
+  class = "compact stripe hover",
+  options = list(
+    pageLength = 5,
+    dom = "ftp",
+    language = list(
+      search = "Buscar município:",
+      paginate = list(previous = "Ant.", `next` = "Próx.")
+    )
+  )
+) %>%
+  formatCurrency(c("Óbitos (25a)", "Pop. 2024"), currency = "", interval = 3, mark = ".", digits = 0)
+```
+
+### Column {.tabset width=54%}
+
+#### Padrão Espacial & Eixos
+
+**Distribuição Espacial e Interiorização:**
+
+* As maiores taxas médias no estado do Rio de Janeiro concentram-se no **Norte e Noroeste Fluminense** e em municípios cortados por grandes eixos rodoviários federais e estaduais (**BR-101**, **Via Dutra**, **BR-356** e **RJ-106**), onde predominam viagens intermunicipais de maior velocidade.
+
+**Contraste entre Volume Absoluto e Risco Relativo:**
+
+* A capital **Rio de Janeiro** concentra o maior número absoluto de mortes (**2.382 óbitos**; 32,7% do estado), mesmo com taxa média baixa (**1,45/100 mil**) devido ao elevado denominador populacional e o alto volume de tráfego.
+* **Campos dos Goytacazes** destaca-se simultaneamente em volume (**826 óbitos**, 2º maior do RJ) e em risco relativo (**taxa média de 6,96/100 mil**).
+
+#### Cautela Metodológica
+
+<div class="alerta-metodo">
+<strong>Atenção à Instabilidade em Pequenos Municípios:</strong> Em municípios com população reduzida, pequenas variações no número absoluto de óbitos provocam grandes saltos nas taxas anuais por 100 mil habitantes.
+</div>
+
+**Exemplos observados na base fluminense:**
+
+* **Laje do Muriaé** (7.584 hab. em 2024) lidera o ranking estadual de taxa média (**9,32/100 mil**), atingindo pico anual de **38,4/100 mil**, embora tenha registrado apenas **18 óbitos** em 25 anos.
+* **Cardoso Moreira** (13.403 hab. em 2024) ocupa o 2º lugar em taxa média (**8,91/100 mil**; pico de **38,8**), com **29 óbitos** acumulados no período.
+* Por essa razão, taxas elevadas ou oscilações bruscas em municípios de pequeno porte devem sempre ser interpretadas **em conjunto com a contagem absoluta de óbitos**.
+
+
+
+
